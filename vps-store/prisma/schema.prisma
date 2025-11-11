@@ -1,0 +1,62 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+}
+
+model Plan {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String
+  cpuCores    Int
+  memoryGB    Int
+  storageGB   Int
+  bandwidthTB Float
+  priceMonthly Int
+  priceYearly  Int
+  isActive    Boolean  @default(true)
+  features    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orders      Order[]
+}
+
+model Order {
+  id                 String        @id @default(cuid())
+  customerName       String
+  customerEmail      String
+  customerPhone      String
+  companyName        String?
+  planId             String
+  plan               Plan          @relation(fields: [planId], references: [id])
+  billingCycle       BillingCycle
+  amount             Int
+  currency           String        @default("INR")
+  status             OrderStatus   @default(PENDING)
+  razorpayOrderId    String?
+  razorpayPaymentId  String?
+  razorpaySignature  String?
+  notes              Json?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
